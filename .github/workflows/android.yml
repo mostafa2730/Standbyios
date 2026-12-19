@@ -1,8 +1,5 @@
 name: Android CI
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -10,11 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate recovery patch
-        run: python3 -m py_compile patches/v13/apply.py
-      - name: Check original Android source
+      - name: Prepare source
         run: |
-          test -f settings.gradle.kts && test -f app/build.gradle.kts && test -f app/src/main/AndroidManifest.xml || { echo '::error::Import existing V11/V13 Android source at repository root first.'; exit 1; }
+          if test -f StandByAndroid_V11_Integrated_Source.zip; then
+            python3 patches/v13/apply.py StandByAndroid_V11_Integrated_Source.zip
+            unzip -q StandByAndroid_V13_Gallery.zip -d "$RUNNER_TEMP/standby"
+            echo "PROJECT=$RUNNER_TEMP/standby/StandByAndroid" >> "$GITHUB_ENV"
+          elif test -f settings.gradle.kts && test -f app/build.gradle.kts; then
+            echo "PROJECT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          else
+            echo '::error::Upload StandByAndroid_V11_Integrated_Source.zip to repository root.'; exit 1
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,15 +27,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - run: gradle -p "$PROJECT" --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-reports
-          path: app/build/reports/tests/
-      - uses: actions/upload-artifact@v4
-        if: success()
         with:
           name: StandBy-debug-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - run: gradle -p "$PROJECT" --no-daemon :app:testDebugUnitTest

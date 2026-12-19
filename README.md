@@ -1,11 +1,15 @@
-<div align="center">
+# StandBy Studio for Android
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Native Kotlin / Jetpack Compose development, package `com.standby.studio`. Inspired by iOS StandBy; not an Apple application.
 
-  <h1>Built with AI Studio</h2>
+## Repository status
+This repository contains the V13 Smart Stack / Widget Gallery recovery patch, not yet the complete Android project. The existing V11 integrated source archive must be imported before an APK can be built. No compilation or device tests have been verified.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Import existing source
+Extract `StandByAndroid_V11_Integrated_Source.zip`. Apply the patch in `patches/v13` using `python patches/v13/apply.py StandByAndroid_V11_Integrated_Source.zip`, then extract the resulting V13 archive and import the contents of its `StandByAndroid` directory at repository root. Preserve existing app identity and configuration. Do not replace with a new app.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## GitHub Actions
+The Android workflow validates patch syntax, checks for the original Gradle project, then runs unit tests and assembles a debug APK when the project is present. Download APK and reports from the Actions run artifacts only after successful build. Missing project files cause an explicit failure rather than a misleading success.
 
-</div>
+## Development scope
+Existing intended features: MediaSession, notification access, LRCLIB lyrics, motion artwork, charging screen saver, weather, photos, world clock and Smart Stack. V13 adds gallery integration. Fullscreen widgets, templates, spaces and further customisation remain incomplete. No claim of verified provider connectivity or device compatibility.
